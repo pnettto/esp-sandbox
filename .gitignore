@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.log
+.DS_Store
+
+# secrets
+device/config.py
+.dev.vars
+.env
+
+# cloudflare
+cloud/node_modules/
+cloud/.wrangler/

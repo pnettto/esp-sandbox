@@ -1,0 +1,10 @@
+{
+  "name": "esp-led",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  "assets": { "directory": "public", "binding": "ASSETS" },
+  "durable_objects": { "bindings": [{ "name": "BOARD", "class_name": "Board" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["Board"] }]
+  // Secret: DEVICE_TOKEN (wrangler secret put DEVICE_TOKEN); locally: wrangler dev --var DEVICE_TOKEN:...
+}

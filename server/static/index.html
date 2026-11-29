@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ESP8266 LED</title>
+<style>
+  body { font-family: system-ui, sans-serif; display: grid; place-items: center; min-height: 100vh; margin: 0; background: #111; color: #eee; }
+  main { text-align: center; }
+  .bulb { width: 120px; height: 120px; border-radius: 50%; margin: 0 auto 24px; background: #333; transition: .2s; }
+  .bulb.on { background: #4af; box-shadow: 0 0 60px #4af; }
+  button { font-size: 1.2rem; padding: 12px 28px; margin: 0 6px; border-radius: 8px; border: 0; cursor: pointer; }
+  button:disabled { opacity: .4; cursor: default; }
+  #status { margin-top: 20px; color: #999; }
+</style>
+</head>
+<body>
+<main>
+  <div id="bulb" class="bulb"></div>
+  <button id="on" disabled>On</button>
+  <button id="off" disabled>Off</button>
+  <p id="status">Connecting…</p>
+</main>
+<script>
+const $ = (id) => document.getElementById(id);
+let ws;
+
+function render({ online, led }) {
+  $("on").disabled = $("off").disabled = !online;
+  $("bulb").classList.toggle("on", led === true);
+  $("status").textContent = online ? `Board online — LED ${led ? "on" : "off"}` : "Board offline";
+}
+
+function connect() {
+  ws = new WebSocket(`${location.protocol === "https:" ? "wss" : "ws"}://${location.host}/ws/ui`);
+  ws.onmessage = (e) => { const m = JSON.parse(e.data); if (m.type === "status") render(m); };
+  ws.onclose = () => { $("status").textContent = "Server disconnected — retrying…"; $("on").disabled = $("off").disabled = true; setTimeout(connect, 2000); };
+}
+
+$("on").onclick = () => ws.send(JSON.stringify({ type: "set", led: true }));
+$("off").onclick = () => ws.send(JSON.stringify({ type: "set", led: false }));
+connect();
+</script>
+</body>
+</html>
